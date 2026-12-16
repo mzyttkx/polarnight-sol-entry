@@ -42,6 +42,7 @@ const TARGET_WEIGHT_BPS = 2300n; // 23% of equity per name
 const PROBE_WEIGHT_BPS = 100n; // 1% of equity per probe name
 const PROBE = ['SOL', 'WETH', 'JITOSOL', 'RAY', 'WIF'];
 const SELL_SLIPPAGE_BPS = 600;
+const MAX_BUY_SLIPPAGE_BPS = 800; // hard cap on the impact-based buy allowance
 const DRAWDOWN_HALT = 0.1;
 
 /** Latest close per symbol per batch, as a float price. */
@@ -113,7 +114,7 @@ function buysToTarget(state: BarsState, symbols: readonly string[]): BuyInput[] 
     if (want > cashLeft) want = cashLeft;
     if (want < minNotional) continue;
     const impact = state.impactBps(symbol, want);
-    const allowance = Math.min(800, 200 + Number(impact ?? 0n));
+    const allowance = Math.min(MAX_BUY_SLIPPAGE_BPS, 200 + Number(impact ?? 0n));
     orders.push({ side: 'buy', symbol, notional_quote_units: want, max_slippage_bps: allowance });
     cashLeft -= want;
   }
